@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linear Inequalities Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script>
+      window.react = React;
+    </script>
+    <script src="https://unpkg.com/lucide-react@0.436.0/dist/umd/lucide-react.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+      const { useMemo, useState } = React;
+      const { ChevronLeft, ChevronRight, CheckCircle2, AlertCircle, Info, GraduationCap } = LucideReact;
+
+      const LEVELS = [
+        {
+          id: "level1",
+          title: "Level 1: Translate Words → Inequality",
+          description: "Choose the inequality that matches the situation.",
+          questions: [
+            {
+              questionNumber: 1,
+              question:
+                "Sarah wants to buy a pair of shoes that cost $50. She currently has $20 saved and earns $5 per week (w) from doing chores. Which inequality represents the number of weeks she needs to work to have at least enough money to buy the shoes?",
+              answerOptions: [
+                {
+                  text: "20 + 5w ≥ 50",
+                  rationale:
+                    "She starts with $20 and adds $5 each week. 'At least' means the total must be greater than or equal to $50.",
+                  isCorrect: true,
+                },
+                {
+                  text: "20 + 5w ≤ 50",
+                  rationale:
+                    "≤ means 'less than or equal to', but she needs her money to reach or exceed $50.",
+                  isCorrect: false,
+                },
+                {
+                  text: "5 + 20w ≥ 50",
+                  rationale:
+                    "This implies she started with $5 and earns $20 a week, which reverses the given values.",
+                  isCorrect: false,
+                },
+                {
+                  text: "5 + 20w ≤ 50",
+                  rationale:
+                    "This reverses the starting amount and weekly rate, and uses the wrong inequality symbol.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Identify her starting amount and her rate of change per week. 'At least' includes equality (≥).",
+            },
+            {
+              questionNumber: 2,
+              question:
+                "A local gym charges a one-time sign-up fee of $30 plus $15 per month (m). Jason wants to spend no more than $120 on his gym membership this year. Which inequality represents this situation?",
+              answerOptions: [
+                {
+                  text: "30 + 15m ≤ 120",
+                  rationale:
+                    "The total cost is the $30 fee plus $15 times the number of months. 'No more than' means less than or equal to $120.",
+                  isCorrect: true,
+                },
+                {
+                  text: "30 + 15m < 120",
+                  rationale:
+                    "'No more than' allows exactly $120, so the inequality should include equality (≤).",
+                  isCorrect: false,
+                },
+                {
+                  text: "15 + 30m ≤ 120",
+                  rationale: "This mixes up the one-time fee with the monthly rate.",
+                  isCorrect: false,
+                },
+                {
+                  text: "30 + 15m ≥ 120",
+                  rationale:
+                    "This would mean he wants to spend $120 or more, which contradicts 'no more than'.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Translate 'no more than' into a symbol (≤).",
+            },
+            {
+              questionNumber: 3,
+              question:
+                "A delivery driver earns a base pay of $40 per day plus $2.50 for every package (p) delivered. He wants to earn strictly more than $100 today. Which inequality shows how many packages he must deliver?",
+              answerOptions: [
+                {
+                  text: "40 + 2.50p > 100",
+                  rationale:
+                    "His pay is $40 plus $2.50 per package. 'More than' means strictly greater than (>).",
+                  isCorrect: true,
+                },
+                {
+                  text: "40 + 2.50p ≥ 100",
+                  rationale: "≥ includes exactly $100, but the problem says strictly more than $100.",
+                  isCorrect: false,
+                },
+                {
+                  text: "2.50 + 40p > 100",
+                  rationale: "This incorrectly treats $40 as the per-package rate.",
+                  isCorrect: false,
+                },
+                {
+                  text: "40 + 2.50p < 100",
+                  rationale: "This represents earning less than $100.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Pay attention to the word 'strictly'. It means you should not include equality.",
+            },
+            {
+              questionNumber: 4,
+              question:
+                "A school club is selling t-shirts to raise money. They already spent $75 on materials to make the shirts. They plan to sell each t-shirt (t) for $12. They want to make a net profit of at least $200. Which inequality represents this?",
+              answerOptions: [
+                {
+                  text: "12t - 75 ≥ 200",
+                  rationale:
+                    "Profit = revenue - cost. Revenue is 12t and you subtract the $75 cost. 'At least' means ≥ 200.",
+                  isCorrect: true,
+                },
+                {
+                  text: "12t + 75 ≥ 200",
+                  rationale: "Adding $75 treats the cost like a gain instead of an expense.",
+                  isCorrect: false,
+                },
+                {
+                  text: "75 - 12t ≥ 200",
+                  rationale: "This is costs minus revenue, which would describe a loss.",
+                  isCorrect: false,
+                },
+                {
+                  text: "12t - 75 ≤ 200",
+                  rationale: "≤ 200 would mean profit is at most $200, not at least $200.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Net profit = money earned from sales minus money spent on materials.",
+            },
+            {
+              questionNumber: 5,
+              question:
+                "A water tank currently contains 500 gallons of water. A hose is filling the tank at a rate of 25 gallons per minute (m). The tank's absolute maximum capacity is 1,000 gallons. Which inequality shows how many minutes the hose can run without overflowing the tank?",
+              answerOptions: [
+                {
+                  text: "500 + 25m ≤ 1000",
+                  rationale:
+                    "Total water is 500 plus 25 per minute. To avoid overflowing, the total must be less than or equal to 1000.",
+                  isCorrect: true,
+                },
+                {
+                  text: "500 + 25m < 1000",
+                  rationale: "The tank can safely be exactly 1000 gallons, so you should include equality (≤).",
+                  isCorrect: false,
+                },
+                {
+                  text: "1000 + 25m ≤ 500",
+                  rationale: "This reverses the starting amount and the maximum capacity.",
+                  isCorrect: false,
+                },
+                {
+                  text: "500 - 25m ≤ 1000",
+                  rationale: "This would represent the tank losing water over time, not filling.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Start with 500. Add 25 each minute. 'Without overflowing' means you cannot go above 1000.",
+            },
+          ],
+        },
+        {
+          id: "level2",
+          title: "Level 2: Solve the Inequality",
+          description: "Choose the correct solution (or least whole-number solution).",
+          questions: [
+            {
+              questionNumber: 1,
+              question:
+                "Solve the inequality: 185 + 48·b ≤ 2000. What is the greatest whole number b that keeps the inequality true?",
+              answerOptions: [
+                {
+                  text: "b = 37",
+                  rationale:
+                    "2000 - 185 = 1815. 1815 ÷ 48 ≈ 37.8125, so the greatest whole number is 37.",
+                  isCorrect: true,
+                },
+                {
+                  text: "b = 38",
+                  rationale: "38 boxes would give 185 + 48·38 = 2009, which is over 2000.",
+                  isCorrect: false,
+                },
+                {
+                  text: "b = 36",
+                  rationale: "36 works, but it is not the greatest whole number that still works.",
+                  isCorrect: false,
+                },
+                {
+                  text: "b = 40",
+                  rationale: "40 boxes would exceed the capacity.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "First subtract 185 from both sides, then divide by 48, then round down to a whole number.",
+            },
+            {
+              questionNumber: 2,
+              question:
+                "Solve: 30 + 15m ≤ 120. What is the largest whole number of months m?",
+              answerOptions: [
+                {
+                  text: "m = 6",
+                  rationale: "30 + 15·6 = 120, and ≤ allows equality.",
+                  isCorrect: true,
+                },
+                {
+                  text: "m = 5",
+                  rationale: "5 months is under the budget but not the largest whole number.",
+                  isCorrect: false,
+                },
+                {
+                  text: "m = 7",
+                  rationale: "30 + 15·7 = 135, which is above 120.",
+                  isCorrect: false,
+                },
+                {
+                  text: "m = 8",
+                  rationale: "8 months exceeds the budget.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Subtract 30, then divide by 15.",
+            },
+            {
+              questionNumber: 3,
+              question:
+                "Solve: 12t - 75 ≥ 200. What is the least whole number of shirts t?",
+              answerOptions: [
+                {
+                  text: "t = 23",
+                  rationale:
+                    "12t ≥ 275, so t ≥ 275/12 ≈ 22.92. The least whole number is 23.",
+                  isCorrect: true,
+                },
+                {
+                  text: "t = 22",
+                  rationale: "22 shirts gives 12·22 - 75 = 189, which is not at least 200.",
+                  isCorrect: false,
+                },
+                {
+                  text: "t = 21",
+                  rationale: "21 shirts is even smaller and does not reach 200.",
+                  isCorrect: false,
+                },
+                {
+                  text: "t = 20",
+                  rationale: "20 shirts does not reach 200.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Add 75 to both sides first, then divide by 12 and round up.",
+            },
+            {
+              questionNumber: 4,
+              question:
+                "Solve: 40 + 2.50p > 100. What is the least whole number of packages p?",
+              answerOptions: [
+                {
+                  text: "p = 25",
+                  rationale:
+                    "2.50p > 60, so p > 24. The least whole number greater than 24 is 25.",
+                  isCorrect: true,
+                },
+                {
+                  text: "p = 24",
+                  rationale: "24 gives 40 + 2.50·24 = 100, but the inequality is strictly greater than 100.",
+                  isCorrect: false,
+                },
+                {
+                  text: "p = 23",
+                  rationale: "23 gives less than 100.",
+                  isCorrect: false,
+                },
+                {
+                  text: "p = 20",
+                  rationale: "20 gives less than 100.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Because the inequality is '>', you need to go above the boundary value.",
+            },
+            {
+              questionNumber: 5,
+              question:
+                "Solve: 500 + 25m ≤ 1000. What is the greatest whole number of minutes m?",
+              answerOptions: [
+                {
+                  text: "m = 20",
+                  rationale: "25m ≤ 500, so m ≤ 20. Equality is allowed.",
+                  isCorrect: true,
+                },
+                {
+                  text: "m = 19",
+                  rationale: "19 works, but it is not the greatest whole number that works.",
+                  isCorrect: false,
+                },
+                {
+                  text: "m = 21",
+                  rationale: "21 minutes would overflow the tank.",
+                  isCorrect: false,
+                },
+                {
+                  text: "m = 25",
+                  rationale: "25 minutes would overflow the tank.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Subtract 500 first, then divide by 25.",
+            },
+          ],
+        },
+        {
+          id: "level3",
+          title: "Level 3: Multi-Step & Compound Inequalities",
+          description: "Solve and interpret tougher inequalities.",
+          questions: [
+            {
+              questionNumber: 1,
+              question: "Solve: -3(x - 2) ≥ 12. Which is the correct solution?",
+              answerOptions: [
+                {
+                  text: "x ≤ -2",
+                  rationale:
+                    "-3x + 6 ≥ 12 → -3x ≥ 6. Dividing by -3 flips the inequality: x ≤ -2.",
+                  isCorrect: true,
+                },
+                {
+                  text: "x ≥ -2",
+                  rationale: "When you divide by a negative number, the inequality flips.",
+                  isCorrect: false,
+                },
+                {
+                  text: "x ≤ 2",
+                  rationale: "This comes from forgetting to distribute -3 correctly.",
+                  isCorrect: false,
+                },
+                {
+                  text: "x ≥ 2",
+                  rationale: "This is the wrong direction and wrong value.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Be careful: dividing by a negative flips the inequality sign.",
+            },
+            {
+              questionNumber: 2,
+              question: "Solve: 2x + 5 < 3x - 7. Which is the correct solution?",
+              answerOptions: [
+                {
+                  text: "x > 12",
+                  rationale: "2x + 5 < 3x - 7 → 5 < x - 7 → 12 < x, so x > 12.",
+                  isCorrect: true,
+                },
+                {
+                  text: "x < 12",
+                  rationale: "The inequality ends up as 12 < x, not x < 12.",
+                  isCorrect: false,
+                },
+                {
+                  text: "x ≥ 12",
+                  rationale: "The original inequality is strict (<), so the final should be strict (>).",
+                  isCorrect: false,
+                },
+                {
+                  text: "x ≤ 12",
+                  rationale: "This has the wrong direction and includes equality.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Get x on one side by subtracting 2x from both sides.",
+            },
+            {
+              questionNumber: 3,
+              question:
+                "A ride at an amusement park requires riders to be at least 54 inches tall and less than 78 inches tall. Which compound inequality represents this?",
+              answerOptions: [
+                {
+                  text: "54 ≤ h < 78",
+                  rationale: "At least 54 means ≥ 54, and less than 78 means < 78.",
+                  isCorrect: true,
+                },
+                {
+                  text: "54 < h ≤ 78",
+                  rationale: "This reverses which endpoint includes equality.",
+                  isCorrect: false,
+                },
+                {
+                  text: "h ≤ 54 and h ≥ 78",
+                  rationale: "This describes heights outside the allowed range.",
+                  isCorrect: false,
+                },
+                {
+                  text: "54 ≤ h ≤ 78",
+                  rationale: "This would allow 78 inches, but the condition says less than 78.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "At least → ≥. Less than → <.",
+            },
+            {
+              questionNumber: 4,
+              question:
+                "Solve: (1/4)x ≥ 6. Which is the correct solution?",
+              answerOptions: [
+                {
+                  text: "x ≥ 24",
+                  rationale: "Multiply both sides by 4: x ≥ 24.",
+                  isCorrect: true,
+                },
+                {
+                  text: "x ≥ 10",
+                  rationale: "Multiplying by 4 should increase 6 to 24, not 10.",
+                  isCorrect: false,
+                },
+                {
+                  text: "x ≤ 24",
+                  rationale: "The direction does not flip when multiplying by a positive number.",
+                  isCorrect: false,
+                },
+                {
+                  text: "x ≤ 6",
+                  rationale: "This ignores the factor of 1/4.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Multiply both sides by 4 (positive), so the inequality sign stays the same.",
+            },
+            {
+              questionNumber: 5,
+              question:
+                "Which description matches the solution set x ≤ -2 on a number line?",
+              answerOptions: [
+                {
+                  text: "Closed circle at -2, shade to the left",
+                  rationale: "≤ includes -2, so use a closed circle, and values less than -2 go left.",
+                  isCorrect: true,
+                },
+                {
+                  text: "Open circle at -2, shade to the left",
+                  rationale: "Open circle would mean -2 is not included, which would be <, not ≤.",
+                  isCorrect: false,
+                },
+                {
+                  text: "Closed circle at -2, shade to the right",
+                  rationale: "Shading right would represent x ≥ -2.",
+                  isCorrect: false,
+                },
+                {
+                  text: "Open circle at -2, shade to the right",
+                  rationale: "This would represent x > -2.",
+                  isCorrect: false,
+                },
+              ],
+              hint: "Decide closed vs open based on whether equality is included, then choose left vs right.",
+            },
+          ],
+        },
+      ];
+
+      const App = () => {
+        const [selectedLevelId, setSelectedLevelId] = useState(null);
+        const [index, setIndex] = useState(0);
+        const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
+        const [submitted, setSubmitted] = useState(false);
+        const [showHint, setShowHint] = useState(false);
+        const [scoreByKey, setScoreByKey] = useState({});
+
+        const level = useMemo(
+          () => LEVELS.find((l) => l.id === selectedLevelId) || null,
+          [selectedLevelId]
+        );
+
+        const questions = level?.questions ?? [];
+        const current = questions[index] ?? null;
+        const key = current ? `${level.id}:${current.questionNumber}` : null;
+        const scoreEntry = key ? scoreByKey[key] : undefined;
+
+        const resetForQuestion = () => {
+          setSelectedOptionIndex(null);
+          setSubmitted(false);
+          setShowHint(false);
+        };
+
+        const onChooseLevel = (id) => {
+          setSelectedLevelId(id);
+          setIndex(0);
+          setScoreByKey((prev) => prev);
+          resetForQuestion();
+        };
+
+        const onSubmit = () => {
+          if (submitted || selectedOptionIndex === null || !current) return;
+          const chosen = current.answerOptions[selectedOptionIndex];
+          const isCorrect = Boolean(chosen?.isCorrect);
+          setScoreByKey((prev) => ({ ...prev, [key]: { isCorrect, selectedOptionIndex } }));
+          setSubmitted(true);
+        };
+
+        const onNext = () => {
+          if (!level) return;
+          if (index >= questions.length - 1) return;
+          setIndex((v) => v + 1);
+          resetForQuestion();
+        };
+
+        const onPrev = () => {
+          if (!level) return;
+          if (index <= 0) return;
+          setIndex((v) => v - 1);
+          resetForQuestion();
+        };
+
+        const onBackToLevels = () => {
+          setSelectedLevelId(null);
+          setIndex(0);
+          resetForQuestion();
+        };
+
+        const levelScore = useMemo(() => {
+          if (!level) return { correct: 0, answered: 0, total: 0 };
+          const total = level.questions.length;
+          let answered = 0;
+          let correct = 0;
+          for (const q of level.questions) {
+            const k = `${level.id}:${q.questionNumber}`;
+            if (scoreByKey[k]) {
+              answered += 1;
+              if (scoreByKey[k].isCorrect) correct += 1;
+            }
+          }
+          return { correct, answered, total };
+        }, [level, scoreByKey]);
+
+        return (
+          <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-800">
+            <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+              <div className="bg-blue-600 p-6 text-white">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h1 className="text-2xl font-bold flex items-center gap-2">
+                      <GraduationCap className="w-6 h-6" />
+                      Inequalities Practice
+                    </h1>
+                    <p className="text-blue-100 mt-1">Three levels of practice: translate, solve, and interpret.</p>
+                  </div>
+        
+                </div>
+              </div>
+
+              <div className="p-6 md:p-10">
+                {!level ? (
+                  <div className="space-y-6 animate-in fade-in">
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
+                      <div className="text-slate-900 font-bold">Instructions</div>
+                      <div className="mt-2 text-slate-700">
+                        Pick a level. For each question, choose an answer, then click <span className="font-semibold">Submit</span>.
+                        Use <span className="font-semibold">Need Help?</span> to reveal a hint.
+                      </div>
+                    </div>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      {LEVELS.map((l) => (
+                        <button
+                          key={l.id}
+                          onClick={() => onChooseLevel(l.id)}
+                          className="text-left p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-blue-300 transition-all bg-white"
+                        >
+                          <div className="font-bold text-slate-900">{l.title}</div>
+                          <div className="mt-2 text-sm text-slate-600">{l.description}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-6 animate-in fade-in">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">Selected Level</div>
+                        <div className="text-xl font-bold text-slate-900">{level.title}</div>
+                        <div className="text-slate-600 text-sm mt-1">{level.description}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">Score</div>
+                        <div className="font-bold text-slate-900">
+                          {levelScore.correct} / {levelScore.answered} answered
+                        </div>
+                        <button
+                          onClick={onBackToLevels}
+                          className="mt-2 text-sm font-semibold text-blue-700 hover:text-blue-900"
+                        >
+                          Change level
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                      <div className="flex items-center justify-between text-sm">
+                        <div className="font-semibold text-slate-700">
+                          Question {index + 1} of {questions.length}
+                        </div>
+                        <div className="text-slate-500">
+                          {scoreEntry ? (scoreEntry.isCorrect ? "Answered ✓" : "Answered ✗") : "Not answered"}
+                        </div>
+                      </div>
+                      <div className="mt-3 h-2 w-full bg-slate-200 rounded overflow-hidden">
+                        <div
+                          className="h-full bg-blue-600 rounded"
+                          style={{ width: `${((index + 1) / questions.length) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {current && (
+                      <div className="bg-white rounded-2xl shadow border border-slate-200 p-6">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="text-lg font-semibold text-slate-900">
+                            {current.questionNumber}. {current.question}
+                          </div>
+                          <button
+                            onClick={() => setShowHint((v) => !v)}
+                            className="shrink-0 px-4 py-2 rounded bg-slate-800 text-white font-bold hover:bg-black"
+                          >
+                            Need Help?
+                          </button>
+                        </div>
+
+                        {showHint && (
+                          <div className="mt-4 bg-amber-50 p-4 rounded-lg border border-amber-200">
+                            <div className="font-bold text-amber-800 flex items-center gap-2">
+                              <Info className="w-4 h-4" /> Hint
+                            </div>
+                            <div className="mt-2 text-amber-900 italic">{current.hint}</div>
+                          </div>
+                        )}
+
+                        <div className="mt-6 grid gap-3">
+                          {current.answerOptions.map((opt, i) => {
+                            const chosen = selectedOptionIndex === i;
+                            const showResult = submitted;
+                            const isCorrect = Boolean(opt.isCorrect);
+                            const borderColor = showResult
+                              ? isCorrect
+                                ? "border-emerald-300"
+                                : chosen
+                                ? "border-red-300"
+                                : "border-slate-200"
+                              : chosen
+                              ? "border-blue-300"
+                              : "border-slate-200";
+                            const bgColor = showResult
+                              ? isCorrect
+                                ? "bg-emerald-50"
+                                : chosen
+                                ? "bg-red-50"
+                                : "bg-white"
+                              : chosen
+                              ? "bg-blue-50"
+                              : "bg-white";
+
+                            return (
+                              <button
+                                key={i}
+                                onClick={() => {
+                                  if (submitted) return;
+                                  setSelectedOptionIndex(i);
+                                }}
+                                className={`text-left p-4 rounded-xl border ${borderColor} ${bgColor} transition-colors`}
+                              >
+                                <div className="flex items-center justify-between gap-4">
+                                  <div className="font-mono text-slate-900">{opt.text}</div>
+                                  {submitted && opt.isCorrect ? (
+                                    <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+                                  ) : submitted && chosen && !opt.isCorrect ? (
+                                    <AlertCircle className="w-5 h-5 text-red-700" />
+                                  ) : null}
+                                </div>
+                                {submitted && chosen && (
+                                  <div className="mt-2 text-sm text-slate-700">{opt.rationale}</div>
+                                )}
+                                {submitted && !chosen && opt.isCorrect && (
+                                  <div className="mt-2 text-sm text-slate-700">
+                                    <span className="font-semibold">Correct rationale:</span> {opt.rationale}
+                                  </div>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="mt-6 flex items-center justify-between gap-3">
+                          <button
+                            onClick={onPrev}
+                            disabled={index === 0}
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold border ${
+                              index === 0
+                                ? "text-slate-400 border-slate-200 bg-slate-50"
+                                : "text-slate-700 border-slate-300 hover:bg-slate-50"
+                            }`}
+                          >
+                            <ChevronLeft className="w-4 h-4" /> Prev
+                          </button>
+
+                          <div className="flex items-center gap-3">
+                            <button
+                              onClick={onSubmit}
+                              disabled={selectedOptionIndex === null || submitted}
+                              className={`px-5 py-2 rounded-lg font-bold ${
+                                selectedOptionIndex === null || submitted
+                                  ? "bg-slate-200 text-slate-500"
+                                  : "bg-blue-600 hover:bg-blue-700 text-white"
+                              }`}
+                            >
+                              Submit
+                            </button>
+                            <button
+                              onClick={onNext}
+                              disabled={index >= questions.length - 1}
+                              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold border ${
+                                index >= questions.length - 1
+                                  ? "text-slate-400 border-slate-200 bg-slate-50"
+                                  : "text-slate-700 border-slate-300 hover:bg-slate-50"
+                              }`}
+                            >
+                              Next <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-slate-50 border-t border-slate-200 p-4 flex justify-between items-center text-xs text-slate-500 uppercase tracking-widest font-bold">
+                <span>Practice: Linear Inequalities</span>
+                <span>Mode: Multiple Choice + Hints</span>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
